@@ -4,7 +4,7 @@ import { useRef } from "react";
 import html2canvas from "html2canvas";
 import { Member } from "@/types/member";
 import { Box, Button, List, ListItem, Typography } from "@mui/material";
-import ScreenshotIcon from "@mui/icons-material/Screenshot";
+import IosShareIcon from "@mui/icons-material/IosShare";
 
 type Props = {
   resultMember: Member[];
@@ -13,22 +13,45 @@ type Props = {
 export const ResultList = ({ resultMember }: Props) => {
   const captureRef = useRef<HTMLDivElement>(null);
 
-  const onScreenshot = async () => {
+  const onShare = async () => {
     if (!captureRef.current) return;
 
-    const canvas = await html2canvas(captureRef.current);
+    try {
+      const canvas = await html2canvas(captureRef.current);
 
-    const image = canvas.toDataURL("image/png");
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/png"),
+      );
 
-    const link = document.createElement("a");
-    link.href = image;
-    link.download = "result.png";
-    link.click();
+      if (!blob) return;
+
+      const file = new File([blob], "VA-26の順番.png", {
+        type: "image/png",
+      });
+
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: "VA-26の順番",
+          text: "今回の順番です",
+          files: [file],
+        });
+      } else {
+        alert("この端末では共有機能に対応していません。");
+      }
+    } catch (error) {
+      console.error("共有に失敗しました", error);
+    }
   };
+
   return (
     <Box
       ref={captureRef}
-      sx={{ p: 2, bgcolor: "#f5f5f5", borderRadius: 1, mt: 2 }}
+      sx={{
+        p: 2,
+        bgcolor: "#f5f5f5",
+        borderRadius: 1,
+        mt: 2,
+      }}
     >
       <Box
         sx={{
@@ -44,7 +67,7 @@ export const ResultList = ({ resultMember }: Props) => {
 
         <Button
           variant="contained"
-          onClick={onScreenshot}
+          onClick={onShare}
           disableRipple
           sx={{
             bgcolor: "#030303",
@@ -53,7 +76,7 @@ export const ResultList = ({ resultMember }: Props) => {
             },
           }}
         >
-          <ScreenshotIcon />
+          <IosShareIcon />
         </Button>
       </Box>
 
