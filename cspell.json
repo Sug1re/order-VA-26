@@ -1,0 +1,22 @@
+{
+  "version": "0.2",
+  "language": "ja",
+  "words": [
+    "firebase",
+    "firestore",
+    "typography",
+    "ripple",
+    "more",
+    "attendance",
+    "props"
+  ],
+  "ignorePaths": [
+    "node_modules",
+    ".next",
+    "public",
+    "*.js",
+    "*.log",
+    ".turbo",
+    ".git"
+  ]
+}
